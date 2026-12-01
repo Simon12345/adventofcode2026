@@ -1954,16 +1954,32 @@ private val input = listOf(
     112
 )
 
-fun main() {
+private fun integerToCount(): Map<Int, Int> {
     val integerToCount = mutableMapOf<Int, Int>()
     input.forEach {
         val currentValue = integerToCount[it] ?: 0
         integerToCount[it] = currentValue + 1
     }
-    val multipliedTopThree = integerToCount.entries.sortedByDescending { it.value}
+    return integerToCount
+}
+
+fun main() {
+    val integerToCount = integerToCount()
+
+    val multipliedTopThree = integerToCount
+        .entries
+        .sortedByDescending { it.value}
         .map { it.key }
         .take(3)
         .reduce { acc, entry -> acc * entry }
 
-    println(multipliedTopThree)
+    val multipliedBottomThree = integerToCount
+        .entries
+        .sortedBy { it.value}
+        .map { it.key }
+        .take(3)
+        .reduce { acc, entry -> acc * entry }
+
+    println("Multiplied top three: $multipliedTopThree")
+    println("Multiplied bottom three: $multipliedBottomThree")
 }

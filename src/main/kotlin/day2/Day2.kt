@@ -1,10 +1,12 @@
 package day2
 
 import day2.WayPoint.Companion.distanceBetween
+import day2.WayPoint.Companion.wayPointWithMaxDistance
 
 private const val input =
     "ogovovbbvooobbvorgogbgvrovgogvgvrgvggvrgvbrbvvgroooooooovvgrvgvggoboobgggobrvgooogggoogobbvogggobvovoggvgogvrogrogobbboggvogooggogobogvggbvgovoobgvggoooobrrrorovggoorgogggooovooogvbvgrgrgrobovrgvggbbborgvgbvogovvogvvvvogvvrorbgvbvvgbrvrgobvbvvoogvbvvvvrovrggvbvobgovgogovovbbggrrggvvvggggggovgbrgoogbrrgoooorvgvgbgorrogobbobrgvbogovgogrgvgovrovogvovgoorobrovbbgoggvvgorvoorogggooogovrbroogobrovvgggrobrvvoogrvgoogvgoggoobogovvggvvbogbgboooogrogoovogrovgoggogvbovogvooobvggggrobgovrgggovogogggobggbovrobrgovobggvgrvovobgvvbgvrvbvoovogvogobvgrgovogvooggbovobvggvorrgvrgovogrvbgogvvbbrbovrrovgvgbovggrbgrgborgbvovoobovgboogroogrvrgobogrbvoovggoogvoovvovgbovgogobgvvvrbgbgrvgoooovorvvbbrrroobogogvbvgbvooggrgvvggvrvrorbvgvooggrbbrogbovvbgoggovvgobobrbvgvoboggbgogovgoobvvgooooobovoobvgrbgroggorovvgoggogvororvggbrrbbvrvorogoorvrgorbrvrgrgboovvoroorrvrrgogooogvvgbvgogorrggbgogobgboooogrvovbvoooggvvrgobroogovvrgoggvrgoooogroovogrbvgoobggggobgvgovgvovbvgorgobgvrggbgboggooorvvoobobvggbgogorbvvrvovgggrg"
-private val program = input.map { WayPoint.valueOf(it.toString()) }
+private val program = input
+    .map { WayPoint.valueOf(it.toString()) }
 
 private enum class WayPoint {
     r,
@@ -22,6 +24,10 @@ private enum class WayPoint {
             return entries.size - entries.indexOf(from) + entries.indexOf(to)
         }
 
+        fun wayPointWithMaxDistance(from: WayPoint, adjustedProgram: List<WayPoint>): WayPoint {
+            val possibleWayPoints = adjustedProgram.toSet()
+            return possibleWayPoints.maxBy { distanceBetween(from, it) }
+        }
 
         private fun isBefore(from: WayPoint, to: WayPoint): Boolean {
             return entries.indexOf(from) < entries.indexOf(to)
@@ -29,7 +35,7 @@ private enum class WayPoint {
     }
 }
 
-fun main() {
+fun part1(): Int {
     val initialWayPoint = WayPoint.r
     var currentPosition: WayPoint? = null
     var previousPosition: WayPoint? = null
@@ -38,18 +44,39 @@ fun main() {
 
         currentPosition = initializeCurrentPosition(currentPosition, initialWayPoint, previousPosition)
 
-        println("currentPosition: $currentPosition")
-        println("previousPosition: $previousPosition")
-        println("nextWaypoint: $nextWayPoint")
+        distanceBetween(currentPosition!!, nextWayPoint)
+            .also { previousPosition = nextWayPoint }
+    }
+    return sum
+}
 
-        val distance = distanceBetween(currentPosition!!, nextWayPoint)
-            .also { previousPosition = nextWayPoint}
+fun part2(): Int {
+    val initialWayPoint = WayPoint.r
+    var currentPosition: WayPoint? = null
+    var previousPosition: WayPoint? = null
+    val adjustedPlan = program.toMutableList()
 
-        println("distance from $currentPosition to $nextWayPoint: $distance")
-        distance
+    var sum = 0
+    while (adjustedPlan.isNotEmpty()) {
+        currentPosition = previousPosition ?: initialWayPoint
+        val wayPointWithMaxDistance = wayPointWithMaxDistance(currentPosition, adjustedPlan)
+        val distance = distanceBetween(currentPosition, wayPointWithMaxDistance)
+        sum += distance
+
+        adjustedPlan.remove(wayPointWithMaxDistance)
+        previousPosition = wayPointWithMaxDistance
     }
 
-    println("Sum: $sum")
+    return sum
+}
+
+
+fun main() {
+    val part1Answer = part1()
+    val part2Answer = part2()
+
+    // println("Sum: $part1Answer")
+    println("Sum: $part2Answer")
 
 }
 
@@ -62,3 +89,4 @@ private fun initializeCurrentPosition(
 } else {
     previousPosition
 }
+

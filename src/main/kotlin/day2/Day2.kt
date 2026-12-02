@@ -29,7 +29,7 @@ private enum class WayPoint {
     }
 }
 
-private fun main() {
+fun main() {
     val initialWayPoint = WayPoint.r
     var currentPosition: WayPoint? = null
     var previousPosition: WayPoint? = null
@@ -39,7 +39,7 @@ private fun main() {
         currentPosition = initializeCurrentPosition(currentPosition, initialWayPoint, previousPosition)
 
         println("currentPosition: $currentPosition")
-        println("previousPosition: $currentPosition")
+        println("previousPosition: $previousPosition")
         println("nextWaypoint: $nextWayPoint")
 
         val distance = distanceBetween(currentPosition!!, nextWayPoint)
